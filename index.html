@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>做完即记 · 第二课堂记录助手</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --line:#e6e9f0;
+    --text:#1f2430;
+    --muted:#7a8398;
+    --brand:#3b6ef5;
+    --brand-dark:#2c58d0;
+    --warn:#e8833a;
+    --ok:#18a058;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;
+    padding:20px 16px 60px;
+    font-family:"Noto Sans SC","Microsoft YaHei",-apple-system,sans-serif;
+    background:linear-gradient(180deg,#eef2fb 0%,var(--bg) 260px);
+    color:var(--text);
+    min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+  h1{margin:0;font-size:26px;letter-spacing:1px;}
+  .sub{color:var(--muted);font-size:13px;margin-top:6px;}
+  .badge{
+    font-size:12px;color:var(--brand);background:#e7eeff;
+    padding:6px 12px;border-radius:999px;white-space:nowrap;
+  }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(31,36,48,.05);
+  }
+  .card h2{margin:0 0 14px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;}
+  .card h2 span.dot{width:6px;height:16px;border-radius:3px;background:var(--brand);display:inline-block;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px;font-weight:500;}
+  input,select,textarea{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    font-size:15px;font-family:inherit;color:var(--text);background:#fbfcfe;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:none;border-color:var(--brand);background:#fff;
+    box-shadow:0 0 0 3px rgba(59,110,245,.12);
+  }
+  textarea{min-height:72px;resize:vertical;}
+  .field{margin-bottom:14px;}
+
+  button{
+    font-family:inherit;font-size:15px;cursor:pointer;border:none;
+    border-radius:10px;padding:12px 20px;transition:transform .1s,background .15s;
+  }
+  button:active{transform:scale(.98);}
+  .btn-main{width:100%;background:var(--brand);color:#fff;font-weight:600;margin-top:4px;}
+  .btn-main:hover{background:var(--brand-dark);}
+  .btn-ghost{
+    background:#eef1f8;color:#43506a;font-size:14px;padding:9px 14px;border-radius:10px;
+    border:1px dashed #c9d3e6;
+  }
+  .btn-ghost:hover{background:#e6ecf9;}
+  .hint{font-size:12px;color:var(--muted);margin-left:10px;}
+
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .thumb{position:relative;width:76px;height:76px;}
+  .thumb img{
+    width:100%;height:100%;object-fit:cover;border-radius:10px;
+    border:1px solid var(--line);cursor:zoom-in;display:block;
+  }
+  .thumb .x{
+    position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;
+    background:#c53633;color:#fff;font-size:13px;line-height:20px;text-align:center;
+    padding:0;border:2px solid #fff;
+  }
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .stat{background:#f5f8ff;border:1px solid #e6eeff;border-radius:12px;padding:12px;text-align:center;}
+  .stat span{display:block;font-size:12px;color:var(--muted);}
+  .stat b{display:block;font-size:22px;margin-top:4px;color:var(--brand);}
+  .stat.done b{color:var(--ok);}
+  .stat.approved b{color:#7b5cf5;}
+  .stat.pending b{color:var(--warn);}
+
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;}
+  .tab{
+    background:#eef1f8;color:#5b6478;font-size:13px;padding:7px 13px;border-radius:999px;
+  }
+  .tab.on{background:var(--brand);color:#fff;}
+
+  .item{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fdfdff;}
+  .item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+  .item h3{margin:0;font-size:16px;line-height:1.4;word-break:break-all;}
+  .item .meta{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.9;}
+  .item .meta em{font-style:normal;color:#39414f;}
+  .pill{font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+  .pill.pending{background:#fdf0e4;color:#b96722;}
+  .pill.done{background:#e5f7ec;color:#12874a;}
+  .pill.approved{background:#eee9ff;color:#6a4bdc;}
+  .ops{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;}
+  .ops button{font-size:13px;padding:7px 12px;background:#eef1f8;color:#4c5567;}
+  .ops button.del{background:#fdeaea;color:#c53633;}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:28px 0;line-height:1.9;}
+  .foot{text-align:center;color:#a9b0bf;font-size:12px;margin-top:24px;line-height:1.8;}
+
+  .lightbox{
+    position:fixed;inset:0;background:rgba(15,18,26,.9);z-index:99;
+    display:none;align-items:center;justify-content:center;padding:18px;
+  }
+  .lightbox.on{display:flex;}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5);}
+
+  @media (max-width:520px){
+    .grid2{grid-template-columns:1fr;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    h1{font-size:22px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>做完即记</h1>
+      <div class="sub">第二课堂个人记录助手 · 数据存在本机浏览器</div>
+    </div>
+    <div class="badge" id="today"></div>
+  </header>
+
+  <!-- ===== 录入 ===== -->
+  <div class="card">
+    <h2><span class="dot"></span>添加一条记录</h2>
+
+    <div class="field">
+      <label for="name">活动名称 *</label>
+      <input id="name" placeholder="例如：社联晚会宣传推文">
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="date">日期</label>
+        <input id="date" type="date">
+      </div>
+      <div class="field">
+        <label for="status">状态</label>
+        <select id="status">
+          <option>待完成</option>
+          <option>已完成</option>
+          <option>已认定</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="category">第二课堂板块</label>
+      <select id="category">
+        <option>道德与思想素质</option>
+        <option>学术与科技创新评定</option>
+        <option>体育与身心健康</option>
+        <option>美学与人文素养</option>
+        <option>劳动与社会实践</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>证明图片</label>
+      <button type="button" class="btn-ghost" id="pickBtn">＋ 选择图片</button>
+      <span class="hint">可多张，自动压缩，点图片看大图</span>
+      <input id="files" type="file" accept="image/*" multiple hidden>
+      <div class="thumbs" id="pendingThumbs"></div>
+    </div>
+
+    <div class="field">
+      <label for="note">备注说明</label>
+      <textarea id="note" placeholder="例如：推文链接、活动时长、签到截图说明"></textarea>
+    </div>
+
+    <button class="btn-main" id="addBtn">添加记录</button>
+  </div>
+
+  <!-- ===== 汇总 ===== -->
+  <div class="card">
+    <h2><span class="dot"></span>自动汇总</h2>
+    <div class="stats">
+      <div class="stat"><span>总记录</span><b id="sTotal">0</b></div>
+      <div class="stat done"><span>已完成</span><b id="sDone">0</b></div>
+      <div class="stat approved"><span>已认定</span><b id="sApproved">0</b></div>
+      <div class="stat pending"><span>待完成</span><b id="sPending">0</b></div>
+    </div>
+  </div>
+
+  <!-- ===== 列表 ===== -->
+  <div class="card">
+    <h2><span class="dot"></span>我的记录</h2>
+    <div class="bar">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-f="全部">全部</button>
+        <button class="tab" data-f="待完成">待完成</button>
+        <button class="tab" data-f="已完成">已完成</button>
+        <button class="tab" data-f="已认定">已认定</button>
+      </div>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="foot">
+    本页仅用于个人整理，不会自动认定学分<br>
+    图片和文字都存在当前浏览器，换设备或清缓存后不同步
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt="证明图片"></div>
+
+<script>
+/* ===== 数据层 ===== */
+var KEY = "second_class_records_v1";
+var records = [];
+var filter = "全部";
+var pendingImages = [];
+
+var CATEGORIES = ["道德与思想素质","学术与科技创新评定","体育与身心健康","美学与人文素养","劳动与社会实践"];
+
+var OLD_MAP = {
+  "思想与道德素养":"道德与思想素质",
+  "科技学术与创新创业":"学术与科技创新评定",
+  "身心发展":"体育与身心健康",
+  "社会实践与志愿服务":"劳动与社会实践",
+  "社团活动与社会工作":"劳动与社会实践",
+  "劳动":"劳动与社会实践"
+};
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    records = raw ? JSON.parse(raw) : [];
+    if(!Array.isArray(records)) records = [];
+  }catch(e){
+    records = [];
+  }
+
+  var changed = false;
+  records.forEach(function(r){
+    var target = OLD_MAP[r.category] || r.category;
+    if(CATEGORIES.indexOf(target) === -1) target = CATEGORIES[0];
+    if(r.category !== target){ r.category = target; changed = true; }
+    if(!Array.isArray(r.images)) r.images = [];
+  });
+  if(changed) save();
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(records));
+    return true;
+  }catch(e){
+    alert("保存失败：浏览器存储空间可能已满。\n可以先删掉几条带图片的旧记录，再重新添加。");
+    return false;
+  }
+}
+
+/* ===== 图片压缩 ===== */
+function compress(file, done){
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var img = new Image();
+    img.onload = function(){
+      var max = 900;
+      var w = img.width, h = img.height;
+      if(w >= h && w > max){ h = Math.round(h * max / w); w = max; }
+      else if(h > w && h > max){ w = Math.round(w * max / h); h = max; }
+
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      done(c.toDataURL("image/jpeg", 0.7));
+    };
+    img.onerror = function(){ done(null); };
+    img.src = e.target.result;
+  };
+  reader.onerror = function(){ done(null); };
+  reader.readAsDataURL(file);
+}
+
+function addFiles(fileList){
+  var files = Array.prototype.slice.call(fileList);
+  if(files.length === 0) return;
+
+  var left = files.length;
+  var failed = 0;
+
+  files.forEach(function(file){
+    compress(file, function(dataUrl){
+      if(dataUrl) pendingImages.push(dataUrl);
+      else failed++;
+
+      left--;
+      if(left === 0){
+        if(failed) alert("有 " + failed + " 张图片读取失败，换 JPG 或 PNG 再试");
+        renderPending();
+      }
+    });
+  });
+}
+
+function renderPending(){
+  var box = document.getElementById("pendingThumbs");
+  box.innerHTML = "";
+
+  pendingImages.forEach(function(src, i){
+    var wrap = document.createElement("div");
+    wrap.className = "thumb";
+
+    var img = document.createElement("img");
+    img.src = src;
+    img.alt = "待添加图片";
+    img.addEventListener("click", function(){ openLightbox(src); });
+
+    var x = document.createElement("button");
+    x.className = "x";
+    x.type = "button";
+    x.textContent = "×";
+    x.addEventListener("click", function(){
+      pendingImages.splice(i, 1);
+      renderPending();
+    });
+
+    wrap.appendChild(img);
+    wrap.appendChild(x);
+    box.appendChild(wrap);
+  });
+}
+
+/* ===== 大图 ===== */
+function openLightbox(src){
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").classList.add("on");
+}
+document.getElementById("lightbox").addEventListener("click", function(){
+  this.classList.remove("on");
+  document.getElementById("lightboxImg").src = "";
+});
+
+/* ===== 渲染 ===== */
+function render(){
+  var total = records.length;
+  var done = 0, approved = 0, pending = 0;
+
+  records.forEach(function(r){
+    if(r.status === "已完成") done++;
+    else if(r.status === "已认定") approved++;
+    else pending++;
+  });
+
+  document.getElementById("sTotal").textContent = total;
+  document.getElementById("sDone").textContent = done;
+  document.getElementById("sApproved").textContent = approved;
+  document.getElementById("sPending").textContent = pending;
+
+  var list = document.getElementById("list");
+  list.innerHTML = "";
+
+  var shown = records.filter(function(r){
+    return filter === "全部" || r.status === filter;
+  }).slice().reverse();
+
+  if(shown.length === 0){
+    var empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = total === 0
+      ? "还没有记录，上面填一条试试"
+      : "这个状态下暂时没有记录";
+    list.appendChild(empty);
+    return;
+  }
+
+  shown.forEach(function(r){
+    var item = document.createElement("div");
+    item.className = "item";
+
+    var top = document.createElement("div");
+    top.className = "item-top";
+
+    var h3 = document.createElement("h3");
+    h3.textContent = r.name;
+    top.appendChild(h3);
+
+    var pill = document.createElement("span");
+    pill.className = "pill " + (
+      r.status === "已完成" ? "done" :
+      r.status === "已认定" ? "approved" : "pending"
+    );
+    pill.textContent = r.status;
+    top.appendChild(pill);
+
+    item.appendChild(top);
+
+    var meta = document.createElement("div");
+    meta.className = "meta";
+
+    function line(label, value){
+      var p = document.createElement("div");
+      p.appendChild(document.createTextNode(label + "："));
+      var em = document.createElement("em");
+      em.textContent = value;
+      p.appendChild(em);
+      return p;
+    }
+
+    meta.appendChild(line("日期", r.date || "未填写"));
+    meta.appendChild(line("板块", r.category));
+    if(r.note) meta.appendChild(line("备注", r.note));
+    item.appendChild(meta);
+
+    if(r.images && r.images.length){
+      var thumbs = document.createElement("div");
+      thumbs.className = "thumbs";
+
+      r.images.forEach(function(src){
+        var wrap = document.createElement("div");
+        wrap.className = "thumb";
+        var img = document.createElement("img");
+        img.src = src;
+        img.alt = r.name + " 证明图片";
+        img.addEventListener("click", function(){ openLightbox(src); });
+        wrap.appendChild(img);
+        thumbs.appendChild(wrap);
+      });
+
+      item.appendChild(thumbs);
+    }
+
+    var ops = document.createElement("div");
+    ops.className = "ops";
+
+    var next = r.status === "待完成" ? "已完成" : (r.status === "已完成" ? "已认定" : "待完成");
+    var btnNext = document.createElement("button");
+    btnNext.textContent = "改为" + next;
+    btnNext.addEventListener("click", function(){ setStatus(r.id, next); });
+
+    var btnDel = document.createElement("button");
+    btnDel.className = "del";
+    btnDel.textContent = "删除";
+    btnDel.addEventListener("click", function(){
+      if(confirm("确定删除「" + r.name + "」？")) remove(r.id);
+    });
+
+    ops.appendChild(btnNext);
+    ops.appendChild(btnDel);
+    item.appendChild(ops);
+
+    list.appendChild(item);
+  });
+}
+
+/* ===== 操作 ===== */
+function addRecord(){
+  var name = document.getElementById("name").value.trim();
+  var date = document.getElementById("date").value;
+  var status = document.getElementById("status").value;
+  var category = document.getElementById("category").value;
+  var note = document.getElementById("note").value.trim();
+
+  if(!name){
+    alert("请先填写活动名称");
+    document.getElementById("name").focus();
+    return;
+  }
+
+  var newRecord = {
+    id: String(Date.now()) + Math.random().toString(16).slice(2, 6),
+    name: name,
+    date: date,
+    status: status,
+    category: category,
+    note: note,
+    images: pendingImages.slice()
+  };
+
+  records.push(newRecord);
+
+  if(!save()){
+    records.pop();
+    return;
+  }
+
+  render();
+
+  pendingImages = [];
+  renderPending();
+  document.getElementById("name").value = "";
+  document.getElementById("date").value = "";
+  document.getElementById("note").value = "";
+  document.getElementById("files").value = "";
+  document.getElementById("name").focus();
+}
+
+function setStatus(id, status){
+  records.forEach(function(r){ if(r.id === id) r.status = status; });
+  save();
+  render();
+}
+
+function remove(id){
+  records = records.filter(function(r){ return r.id !== id; });
+  save();
+  render();
+}
+
+/* ===== 事件绑定 ===== */
+document.getElementById("addBtn").addEventListener("click", addRecord);
+
+document.getElementById("pickBtn").addEventListener("click", function(){
+  document.getElementById("files").click();
+});
+
+document.getElementById("files").addEventListener("change", function(e){
+  addFiles(e.target.files);
+});
+
+document.getElementById("name").addEventListener("keydown", function(e){
+  if(e.key === "Enter") addRecord();
+});
+
+document.getElementById("tabs").addEventListener("click", function(e){
+  var t = e.target;
+  if(!t.classList.contains("tab")) return;
+  filter = t.getAttribute("data-f");
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(el){
+    el.classList.toggle("on", el === t);
+  });
+  render();
+});
+
+/* ===== 启动 ===== */
+(function init(){
+  var d = new Date();
+  document.getElementById("date").value = d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+
+  document.getElementById("today").textContent =
+    d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
